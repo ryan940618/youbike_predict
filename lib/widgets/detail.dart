@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/analyzer.dart';
-import 'histogram.dart';
+//import 'histogram.dart';
 
 class StationDetail extends StatelessWidget {
   final Map<String, dynamic> stationData;
@@ -23,7 +23,7 @@ class StationDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final likelyTimes = Analyzer.predictFutureLikely(stationData['station_no']);
+    //final likelyTimes = Analyzer.predictFutureLikely(stationData['station_no']);
     final nearbyStations = Analyzer.formattedFindNearby(
       lat: lat,
       lon: lon,
@@ -68,7 +68,7 @@ class StationDetail extends StatelessWidget {
               ...nearbyStations.map((s) => Text("• $s")),
             ],
           ),
-          const SizedBox(height: 12),
+          /*const SizedBox(height: 12),
           FutureBuilder<Map<int, double>>(
             future: Analyzer.getHourlyAvg(stationData['station_no']),
             builder: (context, snapshot) {
@@ -105,7 +105,7 @@ class StationDetail extends StatelessWidget {
                 color: Colors.orange,
               );
             },
-          ),
+          ),*/
         ],
       ),
     );

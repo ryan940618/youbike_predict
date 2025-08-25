@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_foreground_task/flutter_foreground_task.dart';
+//import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'screens/map.dart';
-import 'services/foreground.dart';
-import 'package:permission_handler/permission_handler.dart';
+//import 'services/foreground.dart';
+//import 'package:permission_handler/permission_handler.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Permission.notification.request();
+  /*await Permission.notification.request();
   FlutterForegroundTask.init(
     androidNotificationOptions: AndroidNotificationOptions(
       channelId: 'foreground_service',
@@ -35,14 +35,14 @@ void main() async {
     notificationTitle: 'Logging Performing...',
     notificationText: '正在記錄站點與位置資訊',
     callback: startCallback,
-  );
+  );*/
 
   runApp(const MyApp());
 }
 
-void startCallback() {
+/*void startCallback() {
   FlutterForegroundTask.setTaskHandler(ForegroundHandler());
-}
+}*/
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});

@@ -1,7 +1,7 @@
-import 'dart:convert';
+//import 'dart:convert';
 import 'dart:math';
-import 'package:http/http.dart' as http;
-import 'dart:io';
+//import 'package:http/http.dart' as http;
+//import 'dart:io';
 
 class StationLog {
   final DateTime timestamp;
@@ -11,7 +11,7 @@ class StationLog {
 }
 
 class Analyzer {
-  static String _baseUrl = "http://localhost:5000";
+  /*static String _baseUrl = "http://localhost:5000";
 
   static String getBaseUrl() {
     return _baseUrl;
@@ -65,7 +65,7 @@ class Analyzer {
       final hour = entry.key;
       return "${hour.toString().padLeft(2, '0')}時15分";
     }).toList();
-  }
+  }*/
 
   static List<Map<String, dynamic>> findNearby({
     required double lat,
@@ -154,7 +154,7 @@ class Analyzer {
     }).toList();
   }
 
-  static Future<void> uploadLogFile(File file) async {
+  /*static Future<void> uploadLogFile(File file) async {
     if (_allowUpload) {
       try {
         final url = Uri.parse('$_baseUrl/upload');
@@ -173,5 +173,5 @@ class Analyzer {
         print("上傳失敗: $e");
       }
     }
-  }
+  }*/
 }

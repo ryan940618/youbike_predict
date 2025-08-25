@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import '../services/sampler.dart';
-import '../widgets/settings.dart';
+//import '../widgets/settings.dart';
 import '../services/api.dart';
 import '../widgets/detail.dart';
 import '../widgets/search.dart';
@@ -55,7 +55,7 @@ class _MapPageState extends State<MapPage> {
 
   @override
   void dispose() {
-    sampler.stopLogging();
+    //sampler.stopLogging();
     super.dispose();
   }
 
@@ -135,7 +135,7 @@ class _MapPageState extends State<MapPage> {
     });
   }
 
-  void _openSettings() {
+  /*void _openSettings() {
     showDialog(
       context: context,
       builder: (context) => SettingsDialog(
@@ -149,7 +149,7 @@ class _MapPageState extends State<MapPage> {
         },
       ),
     );
-  }
+  }*/
 
   @override
   Widget build(BuildContext context) {
@@ -161,12 +161,12 @@ class _MapPageState extends State<MapPage> {
           color: Color(0xffa3a3a3),
           fontSize: 18,
         ),
-        actions: [
+        /*actions: [
           IconButton(
             icon: const Icon(Icons.settings),
             onPressed: _openSettings,
           ),
-        ],
+        ],*/
       ),
       body: Stack(
         children: [

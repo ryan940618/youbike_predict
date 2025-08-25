@@ -1,20 +1,20 @@
 import 'dart:async';
 import 'package:latlong2/latlong.dart';
 import 'api.dart';
-import 'logger.dart';
+//import 'logger.dart';
 
 class Sampler {
   static Timer? _timer;
-  bool _isLogging = false;
+  //bool _isLogging = false;
 
   double _minLat = 22.465504, _maxLat = 23.099788;
   double _minLon = 120.172277, _maxLon = 120.613318;
   double _interval = 16000;
   Duration period = const Duration(minutes: 1);
 
-  bool getLoggingStat() {
+  /*bool getLoggingStat() {
     return _isLogging;
-  }
+  }*/
 
   Map<String, dynamic> getConfig() {
     return {
@@ -47,13 +47,13 @@ class Sampler {
     });
   }
 
-  Future<bool> startLogging() async {
+  /*Future<bool> startLogging() async {
     final success = await LoggerService.initLogFile();
     if (!success) return false;
 
     _isLogging = true;
     return true;
-  }
+  }*/
 
   void _performLogging(
     double minLat,
@@ -83,22 +83,22 @@ class Sampler {
       }
     }
 
-    final logEntry = {
+    /*final logEntry = {
       'timestamp': DateTime.now().toIso8601String(),
       'stations': results,
-    };
+    };*/
     onStationsUpdated(results);
 
-    if (_isLogging) {
+    /*if (_isLogging) {
       await LoggerService.writeLog([logEntry]);
-    }
+    }*/
     onLog("Logged 站點數量：${results.length} @ ${DateTime.now()}");
   }
 
-  Future<void> stopLogging() async {
+  /*Future<void> stopLogging() async {
     await LoggerService.closeLog();
     _isLogging = false;
-  }
+  }*/
 
   List<LatLng> generatePoints(double minLat, double maxLat, double minLon,
       double maxLon, double intervalMeter) {
