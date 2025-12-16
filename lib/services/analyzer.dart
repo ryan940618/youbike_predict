@@ -35,6 +35,7 @@ class Analyzer {
     final response =
         await http.get(Uri.parse("$_baseUrl/api/hourly_avg/$stationNo"));
     if (response.statusCode == 200) {
+      sleep(const Duration(milliseconds: 100));
       final Map<String, dynamic> data = jsonDecode(response.body);
       return data
           .map((key, value) => MapEntry(int.parse(key), value.toDouble()));
@@ -47,6 +48,7 @@ class Analyzer {
     final response =
         await http.get(Uri.parse("$_baseUrl/api/hourly_delta/$stationNo"));
     if (response.statusCode == 200) {
+      sleep(const Duration(milliseconds: 100));
       final Map<String, dynamic> data = jsonDecode(response.body);
       return data
           .map((key, value) => MapEntry(int.parse(key), value.toDouble()));
