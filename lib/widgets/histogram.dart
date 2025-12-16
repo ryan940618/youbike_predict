@@ -37,7 +37,7 @@ class HourlyHistogram extends StatelessWidget {
                           style: const TextStyle(fontSize: 10)),
                     Container(
                       width: 20,
-                      height: value,
+                      height: value > 80 ? 80 : value,
                       color: color,
                     ),
                     const SizedBox(height: 4),
