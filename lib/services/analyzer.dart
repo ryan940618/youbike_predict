@@ -36,9 +36,8 @@ class Analyzer {
         await http.get(Uri.parse("$_baseUrl/api/hourly_avg/$stationNo"));
     if (response.statusCode == 200) {
       sleep(const Duration(milliseconds: 100));
-      final Map<String, dynamic> data = jsonDecode(response.body);
-      return data
-          .map((key, value) => MapEntry(int.parse(key), value.toDouble()));
+      final List<dynamic> data = jsonDecode(response.body);
+      return { for (var item in data) data.indexOf(item) : item.toDouble() };
     } else {
       throw Exception("Failed to load hourly average data");
     }
