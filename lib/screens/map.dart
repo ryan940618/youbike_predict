@@ -26,6 +26,11 @@ class _MapPageState extends State<MapPage> {
   late final Sampler sampler;
   Map<String, dynamic> currentConfig = {};
 
+  bool isSatelliteMap = true;
+
+  static const satelliteUrl = 'https://mt0.google.com/vt/lyrs=s&hl=en&x={x}&y={y}&z={z}&s=Ga';
+  static const digitalMapUrl = 'https://mt0.google.com/vt/lyrs=m&hl=en&x={x}&y={y}&z={z}&s=Ga';  // 数字地图
+
   @override
   void initState() {
     mapController = MapController();
@@ -151,7 +156,13 @@ class _MapPageState extends State<MapPage> {
     );
   }
 
-  @override
+ void _toggleMapType() {
+    setState(() {
+      isSatelliteMap = !isSatelliteMap;
+    });
+  }
+
+ @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -184,13 +195,13 @@ class _MapPageState extends State<MapPage> {
                   color: const Color(0xFF292929),
                 ),
                 TileLayer(
-                  urlTemplate:
-                      'https://mt0.google.com/vt/lyrs=s&hl=en&x={x}&y={y}&z={z}&s=Ga',
+                  urlTemplate: isSatelliteMap ? satelliteUrl : digitalMapUrl,
                 ),
                 MarkerLayer(markers: markers),
               ],
             ),
           ),
+          
           Positioned(
             top: 16,
             left: 16,
@@ -200,6 +211,7 @@ class _MapPageState extends State<MapPage> {
               onStationSelected: (lat, lng) => focusMap(lat, lng),
             ),
           ),
+          
           Align(
             alignment: Alignment.bottomCenter,
             child: Container(
@@ -227,6 +239,19 @@ class _MapPageState extends State<MapPage> {
                     ),
                   ),
                 ],
+              ),
+            ),
+          ),
+
+          Positioned(
+            bottom: kToolbarHeight + 20,
+            right: 30,
+            child: FloatingActionButton(
+              onPressed: _toggleMapType,
+              backgroundColor: Colors.black,
+              child: Icon(
+                isSatelliteMap ? Icons.map : Icons.satellite,
+                color: Colors.white,
               ),
             ),
           ),
