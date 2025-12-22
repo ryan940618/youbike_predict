@@ -11,7 +11,7 @@ class StationLog {
 }
 
 class Analyzer {
-  static String _baseUrl = "http://localhost:5000";
+  static String _baseUrl = "http://wotanday.duckdns.org:5000";
 
   static String getBaseUrl() {
     return _baseUrl;
@@ -35,7 +35,6 @@ class Analyzer {
     final response =
         await http.get(Uri.parse("$_baseUrl/api/hourly_avg/$stationNo"));
     if (response.statusCode == 200) {
-      sleep(const Duration(milliseconds: 100));
       final List<dynamic> data = jsonDecode(response.body);
       return { for (var item in data) data.indexOf(item) : item.toDouble() };
     } else {
@@ -47,7 +46,6 @@ class Analyzer {
     final response =
         await http.get(Uri.parse("$_baseUrl/api/hourly_delta/$stationNo"));
     if (response.statusCode == 200) {
-      sleep(const Duration(milliseconds: 100));
       final Map<String, dynamic> data = jsonDecode(response.body);
       return data
           .map((key, value) => MapEntry(int.parse(key), value.toDouble()));
