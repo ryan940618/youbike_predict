@@ -201,7 +201,6 @@ class _MapPageState extends State<MapPage> {
               ],
             ),
           ),
-          
           Positioned(
             top: 16,
             left: 16,
@@ -211,7 +210,6 @@ class _MapPageState extends State<MapPage> {
               onStationSelected: (lat, lng) => focusMap(lat, lng),
             ),
           ),
-          
           Align(
             alignment: Alignment.bottomCenter,
             child: Container(
@@ -242,7 +240,6 @@ class _MapPageState extends State<MapPage> {
               ),
             ),
           ),
-
           Positioned(
             bottom: kToolbarHeight + 20,
             right: 30,
