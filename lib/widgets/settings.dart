@@ -51,19 +51,25 @@ class _SettingsDialogState extends State<SettingsDialog> {
     _minLonController.text = minLon.toString();
     _maxLonController.text = maxLon.toString();
     _intervalController.text = interval.toString();
-    _urlController.text = baseurl;
+    _urlController.text = "此頁功能不在Demo版展示";
 
     isLogging = widget.sampler.getLoggingStat();
   }
 
-  void _applyNewConfig() {
-    widget.sampler.setConfig({
-      "minLat": double.parse(_minLatController.text),
-      "maxLat": double.parse(_maxLatController.text),
-      "minLon": double.parse(_minLonController.text),
-      "maxLon": double.parse(_maxLonController.text),
-      "interval": double.parse(_intervalController.text),
-    });
+void _showDemoMessage() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("提示"),
+        content: const Text("Demo版 此功能不可用"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("確定"),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -84,7 +90,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
               ElevatedButton.icon(
                 icon: const Icon(Icons.mark_chat_read_rounded),
                 label: const Text("套用設定"),
-                onPressed: _applyNewConfig,
+                onPressed: null,
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -92,46 +98,24 @@ class _SettingsDialogState extends State<SettingsDialog> {
                   ElevatedButton.icon(
                     icon: const Icon(Icons.play_arrow),
                     label: const Text("啟用"),
-                    onPressed: !isLogging
-                        ? () async {
-                            final ok = await widget.onStartLogging();
-                            if (ok) {
-                              setState(() {
-                                isLogging = widget.sampler.getLoggingStat();
-                              });
-                            }
-                          }
-                        : null,
+                    onPressed: null,
+                    
                   ),
                   ElevatedButton.icon(
                     icon: const Icon(Icons.stop),
                     label: const Text("停用"),
                     style:
                         ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                    onPressed: isLogging
-                        ? () async {
-                            await widget.onStopLogging();
-                            setState(() {
-                              isLogging = widget.sampler.getLoggingStat();
-                            });
-                          }
-                        : null,
+                    onPressed: null,
                   ),
                 ],
               ),
               CheckboxListTile(
                 title: const Text('自動上傳至API'),
-                value: allowUpload,
-                onChanged: isLogging
-                    ? (bool? value) {
-                        if (value != null) {
-                          setState(() {
-                            allowUpload = value;
-                          });
-                          Analyzer.setUploadcfg(value);
-                        }
-                      }
-                    : null,
+                value: false,
+                onChanged: (bool){
+                  _showDemoMessage;
+                },
               ),
               const SizedBox(height: 16),
               TextField(
@@ -140,7 +124,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
                   labelText: "資料庫API位置",
                 ),
                 onChanged: (value) {
-                  Analyzer.setBaseUrl(value);
+                  _showDemoMessage;
                 },
               ),
             ],
@@ -161,13 +145,13 @@ class _SettingsDialogState extends State<SettingsDialog> {
       padding: const EdgeInsets.symmetric(vertical: 6.0),
       child: TextFormField(
         controller: controller,
-        decoration: InputDecoration(labelText: label),
-        keyboardType: TextInputType.number,
-        validator: (value) {
-          final v = double.tryParse(value ?? "");
-          if (v == null) return '請輸入數值';
-          return null;
-        },
+        decoration: InputDecoration(
+          labelText: label,
+          filled: true,
+          fillColor: Colors.grey[200],
+        ),
+        enabled: false, // 禁用輸入
+        readOnly: true, // 雙重保險
       ),
     );
   }
