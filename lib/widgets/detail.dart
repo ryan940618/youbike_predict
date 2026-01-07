@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../services/analyzer.dart';
 import 'histogram.dart';
 
@@ -10,6 +11,7 @@ class StationDetail extends StatelessWidget {
   final double lat;
   final double lon;
   final List<Map<String, dynamic>> stationStaticInfo;
+  final bool isFavorite;
   const StationDetail({
     super.key,
     required this.stationData,
@@ -19,11 +21,35 @@ class StationDetail extends StatelessWidget {
     required this.lat,
     required this.lon,
     required this.stationStaticInfo,
+    required this.isFavorite
   });
+
+	Future<void> _openNavigation(BuildContext context) async {
+	  final String destination = '$lat,$lon';
+	  
+	  final Uri navUri = Uri.parse('google.navigation:q=$destination&mode=b');
+	  final Uri mapUri = Uri.parse('https://www.google.com/maps/dir/?api=1&destination=$destination&travelmode=bicycling');
+
+	  try {
+		if (await canLaunchUrl(navUri)) {
+		  await launchUrl(navUri);
+		} else if (await canLaunchUrl(mapUri)) {
+		  await launchUrl(mapUri, mode: LaunchMode.externalApplication);
+		} else {
+		  throw '無法開啟地圖或導航 App';
+		}
+	  } catch (e) {
+		if (context.mounted) {
+		  ScaffoldMessenger.of(context).showSnackBar(
+			SnackBar(content: Text('導航啟動失敗: $e')),
+		  );
+		}
+	  }
+	}
 
   @override
   Widget build(BuildContext context) {
-    final likelyTimes = Analyzer.predictFutureLikely(stationData['station_no']);
+    //final likelyTimes = Analyzer.predictFutureLikely(stationData['station_no']);
     final nearbyStations = Analyzer.formattedFindNearby(
       lat: lat,
       lon: lon,
@@ -36,8 +62,26 @@ class StationDetail extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("站點名稱: $stationName",
-              style: const TextStyle(fontWeight: FontWeight.bold)),
+          Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                "站點名稱: $stationName",
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+            ),
+            IconButton(
+                icon: const Icon(Icons.directions, color: Colors.blue),
+                tooltip: '導航至此',
+                onPressed: () => _openNavigation(context),
+              ),
+            FavoriteButton(
+              stationNo: stationData['station_no'],
+              initialIsFavorite: isFavorite,
+            ),
+          ],
+        ),
           Text("編號: ${stationData['station_no']}"),
           Text("停車格總數: ${stationData['parking_spaces']}"),
           Text(
@@ -108,6 +152,63 @@ class StationDetail extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class FavoriteButton extends StatefulWidget {
+  final String stationNo;
+  final bool initialIsFavorite;
+
+  const FavoriteButton({
+    super.key,
+    required this.stationNo,
+    required this.initialIsFavorite,
+  });
+
+  @override
+  State<FavoriteButton> createState() => _FavoriteButtonState();
+}
+
+class _FavoriteButtonState extends State<FavoriteButton> {
+  late bool isFavorite;
+  bool isPending = false; // 防止連續點擊
+
+  @override
+  void initState() {
+    super.initState();
+    isFavorite = widget.initialIsFavorite;
+  }
+
+  Future<void> _toggle() async {
+    if (isPending) return;
+    
+    setState(() => isPending = true);
+    
+    final action = isFavorite ? 'remove' : 'add';
+    final result = await Analyzer.toggleFavorite(widget.stationNo, action);
+
+    if (result['success']) {
+      setState(() {
+        isFavorite = !isFavorite;
+      });
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("操作失敗: ${result['message']}")),
+      );
+    }
+    
+    setState(() => isPending = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      icon: Icon(
+        isFavorite ? Icons.favorite : Icons.favorite_border,
+        color: isFavorite ? Colors.red : Colors.grey,
+      ),
+      onPressed: isPending ? null : _toggle,
     );
   }
 }
