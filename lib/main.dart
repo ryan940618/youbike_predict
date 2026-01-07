@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_foreground_task/flutter_foreground_task.dart';
+//import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'screens/map.dart';
-import 'services/foreground.dart';
-import 'package:permission_handler/permission_handler.dart';
-
+//import 'services/foreground.dart';
+//import 'package:permission_handler/permission_handler.dart';
+import 'screens/user.dart';
+import 'screens/annouce.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
+/*
   await Permission.notification.request();
   FlutterForegroundTask.init(
     androidNotificationOptions: AndroidNotificationOptions(
@@ -36,24 +37,29 @@ void main() async {
     notificationText: '正在記錄站點與位置資訊',
     callback: startCallback,
   );
-
+*/
   runApp(const MyApp());
 }
-
+/*
 void startCallback() {
   FlutterForegroundTask.setTaskHandler(ForegroundHandler());
 }
-
+*/
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
       title: 'YouBike 即時資料及預測',
+      initialRoute: '/',
       debugShowCheckedModeBanner: false,
-      home: MapPage(title: 'YouBike 即時資料及預測'),
+      routes: {
+        '/': (context) => const MapPage(title: 'YouBike 即時資料及預測'),
+        '/account': (context) => const AccountPage(),
+        '/announce': (context) => const AnnouncePage(),
+      },
     );
   }
 }
