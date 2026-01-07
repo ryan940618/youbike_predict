@@ -3,7 +3,21 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
-    <application
+    <queries>
+	  <intent>
+		<action android:name="android.intent.action.VIEW" />
+		<data android:scheme="https" />
+	  </intent>
+	  <intent>
+		<action android:name="android.intent.action.VIEW" />
+		<data android:scheme="http" />
+	  </intent>
+	  <intent>
+		<action android:name="android.intent.action.VIEW" />
+		<data android:scheme="geo" />
+	  </intent>
+	</queries>
+	<application
         android:label="YouBike Tool"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
