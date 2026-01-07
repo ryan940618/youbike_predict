@@ -6,11 +6,14 @@ import '../widgets/settings.dart';
 import '../services/api.dart';
 import '../widgets/detail.dart';
 import '../widgets/search.dart';
-
+import '../services/analyzer.dart';
+import '../services/auth.dart';
+import '../services/local.dart';
 class MapPage extends StatefulWidget {
   const MapPage({super.key, required this.title});
   final String title;
   static List<Map<String, dynamic>> stationStaticInfo = [];
+  static List<Map<String, dynamic>> stations = [];
   static void addStationData(Map<String, dynamic> stationData) {
     stationStaticInfo.add(stationData);
   }
@@ -22,7 +25,8 @@ class MapPage extends StatefulWidget {
 class _MapPageState extends State<MapPage> {
   late final MapController mapController;
   String timestamp = "正在載入...";
-  List<Map<String, dynamic>> get stationStaticInfo => MapPage.stationStaticInfo;
+  static List<Map<String, dynamic>> get stationStaticInfo => MapPage.stationStaticInfo;
+  static List<Map<String, dynamic>> get stations  => MapPage.stations;
   late final Sampler sampler;
   Map<String, dynamic> currentConfig = {};
 
@@ -30,6 +34,7 @@ class _MapPageState extends State<MapPage> {
 
   static const satelliteUrl = 'https://mt0.google.com/vt/lyrs=s&hl=en&x={x}&y={y}&z={z}&s=Ga';
   static const digitalMapUrl = 'https://mt0.google.com/vt/lyrs=m&hl=en&x={x}&y={y}&z={z}&s=Ga';  // 数字地图
+  List<dynamic> _favoriteStations = [];
 
   @override
   void initState() {
@@ -64,7 +69,24 @@ class _MapPageState extends State<MapPage> {
     super.dispose();
   }
 
-  List<Map<String, dynamic>> stations = [];
+  void _onFetchFavorite() async {
+  final result = await Analyzer.fetchUserProfile();
+
+  if (result['success']) {
+    setState(() {
+      _favoriteStations = result['data']['favorite_stations'];
+    });
+  } else {
+    if (result['isTokenExpired'] == true) {
+      AuthService.logout();
+    }
+    // 提示錯誤
+    print(result['message']);
+    _favoriteStations = LocalService.getOfflineFavorites() as List;
+
+  }
+}
+
   List<Marker> markers = [];
 
   void updateMarkers() {
@@ -93,7 +115,8 @@ class _MapPageState extends State<MapPage> {
                     final stationData = infoJson['retVal'][0];
                     final stationNo = stationData['station_no'];
                     final bikeDetails = await fetchStationDetail(stationNo);
-
+                    final bool isFav = _favoriteStations.any((s) => s['station_no'] == stationNo);
+                    Analyzer.recordClick(stationNo);
                     showModalBottomSheet(
                       context: context,
                       builder: (context) => StationDetail(
@@ -104,6 +127,7 @@ class _MapPageState extends State<MapPage> {
                         lat: lat,
                         lon: lon,
                         stationStaticInfo: stationStaticInfo,
+                        isFavorite: isFav,
                       ),
                     );
                   } catch (e) {
@@ -134,7 +158,7 @@ class _MapPageState extends State<MapPage> {
 
   void onStationsUpdated(List<Map<String, dynamic>> newStations) {
     setState(() {
-      stations = newStations;
+      MapPage.stations = newStations;
       updateMarkers();
       timestamp = DateTime.now().toString();
     });
@@ -156,6 +180,14 @@ class _MapPageState extends State<MapPage> {
     );
   }
 
+  void _openAnnouncePage(BuildContext context) {
+    Navigator.pushNamed(context, '/announce');
+  }
+
+  void _openUserPage(BuildContext context) {
+    Navigator.pushNamed(context, '/account');
+  }
+
  void _toggleMapType() {
     setState(() {
       isSatelliteMap = !isSatelliteMap;
@@ -173,6 +205,14 @@ class _MapPageState extends State<MapPage> {
           fontSize: 18,
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.announcement),
+            onPressed: () => _openAnnouncePage(context),
+          ),
+          IconButton(
+            icon: const Icon(Icons.login),
+            onPressed: () => _openUserPage(context),
+          ),
           IconButton(
             icon: const Icon(Icons.settings),
             onPressed: _openSettings,
